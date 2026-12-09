@@ -93,6 +93,18 @@ fetch_docker_files() {
 
   [ -f "${INSTALL_DIR}/docker-compose.yaml" ] || die "docker-compose.yaml missing after download."
   ok "Config files placed in ${INSTALL_DIR}"
+  bind_localhost
+}
+
+bind_localhost() {
+  local compose="${INSTALL_DIR}/docker-compose.yaml"
+  sed -E "s/^([[:space:]]*-[[:space:]]*)['\"]?8080:8080['\"]?[[:space:]]*$/\1'127.0.0.1:8080:8080'/" "$compose" > "${compose}.tmp"
+  mv -f "${compose}.tmp" "$compose"
+  if grep -q "'127.0.0.1:8080:8080'" "$compose"; then
+    ok "rspace-app bound to 127.0.0.1:8080 (localhost only)"
+  else
+    die "Could not bind rspace-app to localhost: the port line in docker-compose.yaml was not in the expected format."
+  fi
 }
 
 resolve_war_url() {
