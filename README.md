@@ -1,4 +1,24 @@
 # RSpace On Docker
+
+You can install RSpace on Docker in multiple ways:
+
+| | Quick start command | Manual install |
+|:---|:---:|:---:|
+| | *Fastest* | *Most control* |
+| **Best for** | Testing | Long term self hosting |
+| **What to expect** | Spins up an RSpace instance on localhost with default settings | Requires you to change the default settings |
+| | [Get started](#quick-install-linux-only) | [View steps](#preperation-for-manual-install) |
+
+
+# Quick install (Linux only)
+Create a new folder and open a terminal in it. Then run;
+
+```curl -fsSL https://raw.githubusercontent.com/rspace-os/rspace-docker/main/extras/quick-install.sh | bash``` 
+
+(you may need to add sudo if you've not setup sudoless docker)
+
+
+# Preperation for Manual Install
 ## System Requirements
 - A machine with at least 4GB of RAM and a dual core CPU (more is better) - See performance metrics at the end of this guide
 - Docker and docker-compose installed on the machine
@@ -32,7 +52,7 @@ RSpace will be reachable on port 8080 on localhost. You can setup a reverse prox
 
 localhost:8080 is fine for development purposes or if you're only running RSpace locally for a test drive.
 
-## Installing RSpace on Docker
+## Manual Install
 
 You must already have docker and docker-compose installed. 
 
