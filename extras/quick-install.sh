@@ -8,7 +8,6 @@ RSPACE_VERSION="${RSPACE_VERSION:-latest}"
 RSPACE_NO_START="${RSPACE_NO_START:-0}"
 RSPACE_PORT="${RSPACE_PORT:-8080}"
 INSTALL_DIR="$(pwd)"
-WAR_UPDATED=0
 RESOLVED_TAG=""
 WAR_URL=""
 
@@ -72,12 +71,13 @@ gh_curl() {
   fi
 }
 
-fetch_docker_files() {
-  if [ -f "${INSTALL_DIR}/docker-compose.yaml" ]; then
-    warn "docker-compose.yaml already exists in ${INSTALL_DIR}, keeping your existing config files."
-    return
+check_existing() {
+  if [ -e "${INSTALL_DIR}/docker-compose.yaml" ]; then
+    die "docker-compose.yaml already exists in ${INSTALL_DIR}. This installer is for fresh test installs only. Run it in an empty folder."
   fi
+}
 
+fetch_docker_files() {
   info "Downloading RSpace docker config (${RSPACE_DOCKER_REPO}@${RSPACE_DOCKER_BRANCH})"
   local tarball="https://github.com/${RSPACE_DOCKER_REPO}/archive/refs/heads/${RSPACE_DOCKER_BRANCH}.tar.gz"
   mkdir -p "${TMP_DIR}/repo"
@@ -128,11 +128,6 @@ fetch_war() {
     unzip -tq "$tmp_war" >/dev/null 2>&1 || die "Downloaded WAR file looks corrupt."
   fi
 
-  if [ -f "${INSTALL_DIR}/rspace.war" ]; then
-    mv -f "${INSTALL_DIR}/rspace.war" "${INSTALL_DIR}/rspace.war.bak"
-    warn "Previous rspace.war moved to rspace.war.bak"
-    WAR_UPDATED=1
-  fi
   mv -f "$tmp_war" "${INSTALL_DIR}/rspace.war"
   printf '%s\n' "${RESOLVED_TAG}" > "${INSTALL_DIR}/.rspace-version"
   ok "rspace.war (${RESOLVED_TAG}) saved"
@@ -149,10 +144,6 @@ start_stack() {
 
   info "Starting RSpace"
   (cd "${INSTALL_DIR}" && "${COMPOSE[@]}" up -d)
-  if [ "${WAR_UPDATED}" = "1" ]; then
-    info "Recreating rspace-app to load the new WAR"
-    (cd "${INSTALL_DIR}" && "${COMPOSE[@]}" up -d --force-recreate --no-deps rspace-app)
-  fi
 
   info "Waiting for RSpace on port ${RSPACE_PORT} (first start imports the DB and can take several minutes)"
   for _ in $(seq 1 90); do
@@ -176,18 +167,106 @@ ${C_GREEN}${C_BOLD}RSpace ${RESOLVED_TAG} installed in ${INSTALL_DIR}${C_RESET}
   URL:       http://localhost:${RSPACE_PORT}
   Username:  sysadmin1  (default password is in the rspace-docker README)
 
-  ${C_YELLOW}Change the sysadmin1 password and the default DB passwords
-  (docker-compose.yaml and deployment.properties) before production use.${C_RESET}
+  ${C_YELLOW}This is a test install with default passwords. Do not use it for production.${C_RESET}
 
   Logs:      cd ${INSTALL_DIR} && ${COMPOSE[*]} logs -f rspace-app
   Stop:      cd ${INSTALL_DIR} && ${COMPOSE[*]} down
-  Update:    re-run this installer in the same folder
 
 EOF
 }
 
+LOGO_PIXELS=(
+  ".......NNN......."
+  ".....NNNGNNN....."
+  "...NNNGGGGGNNN..."
+  ".NNNGGGGGGGGGNNN."
+  "NNNGGGGGGGGGGGNNN"
+  "NNNNGGGGGGGGGNNNN"
+  "NBNNNGGGGGGGNNNYN"
+  "NBBBNNNGGGNNNYYYN"
+  "NBBBBBNNNNNYYYYYN"
+  "NBBBBBBBNYYYYYYYN"
+  "NBBBBBBBNYYYYYYYN"
+  "NBBBBBBBNYYYYYYYN"
+  "NBBBBBBBNYYYYYYYN"
+  "NNNBBBBBNYYYYYNNN"
+  ".NNNBBBBNYYYYNNN."
+  "...NNNBBNYYNNN..."
+  ".....NNNNNNN....."
+  ".......NNN......."
+)
+
+TEXT_ROWS=(
+  ''
+  '    ____  _____'
+  '   / __ \/ ___/____  ____ _________'
+  '  / /_/ /\__ \/ __ \/ __ `/ ___/ _ \'
+  ' / _, _/___/ / /_/ / /_/ / /__/  __/'
+  '/_/ |_|/____/ .___/\__,_/\___/\___/'
+  '           /_/'
+  ''
+  '       Docker quick install'
+)
+
+pixel_color() {
+  local layer="$1" px="$2" truecolor=0
+  case "${COLORTERM:-}" in truecolor|24bit) truecolor=1 ;; esac
+  if [ "$truecolor" = "1" ]; then
+    case "$px" in
+      N) printf '\033[%s;2;0;68;148m' "$layer" ;;
+      B) printf '\033[%s;2;140;183;253m' "$layer" ;;
+      G) printf '\033[%s;2;168;236;175m' "$layer" ;;
+      Y) printf '\033[%s;2;250;230;141m' "$layer" ;;
+    esac
+  else
+    case "$px" in
+      N) printf '\033[%s;5;25m' "$layer" ;;
+      B) printf '\033[%s;5;111m' "$layer" ;;
+      G) printf '\033[%s;5;157m' "$layer" ;;
+      Y) printf '\033[%s;5;222m' "$layer" ;;
+    esac
+  fi
+}
+
+logo_row() {
+  local top="$1" bottom="$2" x u l out=""
+  for ((x = 0; x < ${#top}; x++)); do
+    u="${top:x:1}"; l="${bottom:x:1}"
+    if [ "$u" = "." ] && [ "$l" = "." ]; then
+      out+=' '
+    elif [ "$l" = "." ]; then
+      out+="$(pixel_color 38 "$u")▀${C_RESET}"
+    elif [ "$u" = "." ]; then
+      out+="$(pixel_color 38 "$l")▄${C_RESET}"
+    else
+      out+="$(pixel_color 38 "$u")$(pixel_color 48 "$l")▀${C_RESET}"
+    fi
+  done
+  printf '%s' "$out"
+}
+
+banner() {
+  local i row=0
+  printf '\n'
+  if [ -z "${C_RESET}" ]; then
+    for ((i = 1; i < ${#TEXT_ROWS[@]}; i++)); do
+      printf '%s\n' "${TEXT_ROWS[i]}"
+    done
+    printf '\n'
+    return
+  fi
+  for ((i = 0; i < ${#LOGO_PIXELS[@]}; i += 2)); do
+    printf '  '
+    logo_row "${LOGO_PIXELS[i]}" "${LOGO_PIXELS[i + 1]}"
+    printf '   %s%s%s\n' "${C_BLUE}${C_BOLD}" "${TEXT_ROWS[row]:-}" "${C_RESET}"
+    row=$((row + 1))
+  done
+  printf '\n'
+}
+
 main() {
-  printf '%sRSpace Docker quick install%s\n\n' "${C_BOLD}" "${C_RESET}"
+  banner
+  check_existing
   need curl
   need tar
   need grep
