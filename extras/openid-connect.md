@@ -91,6 +91,9 @@ deployment.sso.openid.lastNameClaim=
 
 #### Only use this if your sub claim needs a iss hash (if you get sub + 4 random chars showing as the username)
 deployment.sso.openid.additionalHashedUsernameClaim=iss
+
+#### You might have to add the scopes here too if you're not seeing claims
+OIDCScope "openid email profile org.cilogon.userinfo"
 ```
 
 For example, if I want my RSpace username to be the email claim passed on from the IdP, then I would set: _deployment.sso.openid.usernameClaim=OIDC_CLAIM_email_
