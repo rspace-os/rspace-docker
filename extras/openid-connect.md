@@ -69,7 +69,7 @@ The timezone also needs to be set correctly, to ensure session timers are correc
 ## RSpace claims <---> OpenID Claims
 In order for RSpace to correctly understand what OpenID claims match with email, username, firstName and lastName, we need to match the OpenID claims to RSpace claims.
 
-The OpenID Claims used vary depending on which IdP you use. You will need to know the names of the claims your IdP is sending to RSpace. You can see a standard list here - https://docs.vindicia.com/bundle/b_ConnectProductDescription/page/topics/OIDCStandardClaimsAndScopes_c.html
+Make sure your IdP is actually sending the claims. The OpenID Claims used vary depending on which IdP you use. You will need to know the names of the claims your IdP is sending to RSpace. You can see a standard list here - https://docs.vindicia.com/bundle/b_ConnectProductDescription/page/topics/OIDCStandardClaimsAndScopes_c.html
 
 Once you know the claim names sent from the IdP, you can map them to the correct RSpace claims. Below is a list of the claims you need to match between RSpace and the IdP
 
