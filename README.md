@@ -17,7 +17,7 @@ Create a new folder and open a terminal in it. Then run;
 
 (you may need to add sudo if you've not setup sudoless docker)
 
-You should only use the quick install if you understand the risks of using default settings. Do not use it for self hosting a long term server. Use the manual install instead.
+You should only use the quick install if you understand the risks of using default settings. Do not use it for self hosting a long term server. Use the manual install instead. Make sure you also understand the risks of running a remote shell script before running.
 
 # Preperation for Manual Install
 ## System Requirements
