@@ -17,10 +17,6 @@ services:
           target: /usr/local/tomcat/bin/setenv.sh
           read_only: true
         - type: bind
-          source: ./configs/tomcat-locate.sh
-          target: /usr/libexec/tomcat9/tomcat-locate-java.sh
-          read_only: true
-        - type: bind
           source: ./configs/server.xml
           target: /usr/local/tomcat/conf/server.xml
           read_only: true
