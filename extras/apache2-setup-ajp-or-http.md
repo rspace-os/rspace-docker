@@ -1,8 +1,10 @@
-AJP
+AJP or HTTP
 
 Setting up apache2 is a fairly straight forward task. 
 
 You can run apache2 on your host or as another container.
+
+We recommend using the HTTP connector since you don't have to edit the server.xml file. We recommend binding your rspace-app port to localhost, so only apache2 can reach it, and then having all your clients connect to apache.
 
 You'll need to do the following.
 
@@ -28,6 +30,11 @@ Here is an example apache config, use this as a starting point:
         ProxyPass /.well-known !
         ProxyPass / ajp://rspace-app:8009/
         ProxyPassReverse / ajp://rspace-app:8009/
+
+		# If you're using HTTP
+        ProxyPass /.well-known !
+        ProxyPass / http://rspace-app:8080/
+        ProxyPassReverse / http://rspace-app:8080/
 
 
 	SSLCertificateFile /file-path
